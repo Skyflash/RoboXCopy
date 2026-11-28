@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Robo-XCopy: a retro GUI for robocopy on Windows</title>
-<meta name="description" content="Free Windows app that puts robocopy behind an Amiga X-Copy style screen: copy, mirror and move folders, build the flags visually and keep a log.">
+<title>Robocopy GUI for Windows, free, Amiga X-Copy style | Robo-XCopy</title>
+<meta name="description" content="Robocopy GUI for Windows, free and open source: copy, mirror and move folders from an Amiga X-Copy style screen, build the flags visually, keep a log.">
 <link rel="canonical" href="https://roboxcopy.com/">
 <meta name="theme-color" content="#0055aa">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -12,8 +12,8 @@
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Robo-XCopy">
-<meta property="og:title" content="Robo-XCopy: a retro GUI for robocopy on Windows">
-<meta property="og:description" content="Free Windows app that puts robocopy behind an Amiga X-Copy style screen: copy, mirror and move folders, build the flags visually and keep a log.">
+<meta property="og:title" content="Robocopy GUI for Windows, free, Amiga X-Copy style | Robo-XCopy">
+<meta property="og:description" content="Robocopy GUI for Windows, free and open source: copy, mirror and move folders from an Amiga X-Copy style screen, build the flags visually, keep a log.">
 <meta property="og:url" content="https://roboxcopy.com/">
 <meta property="og:image" content="https://roboxcopy.com/img/social.png">
 <meta property="og:image:width" content="1280">
@@ -65,7 +65,7 @@
   "name": "Robo-XCopy",
   "applicationCategory": "UtilitiesApplication",
   "operatingSystem": "Windows",
-  "description": "Free Windows app that puts robocopy behind an Amiga X-Copy style screen: copy, mirror and move folders, build the flags visually and keep a log.",
+  "description": "Robocopy GUI for Windows, free and open source: copy, mirror and move folders from an Amiga X-Copy style screen, build the flags visually, keep a log.",
   "url": "https://roboxcopy.com/",
   "downloadUrl": "https://github.com/Skyflash/RoboXCopy/releases/latest",
   "codeRepository": "https://github.com/Skyflash/RoboXCopy",
@@ -76,11 +76,31 @@
   "author": { "@type": "Person", "name": "Cristian Castellari", "url": "https://cristiancastellari.it" }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    { "@type": "Question", "name": "Is Robo-XCopy free?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is open source under the MIT licence, with no ads, no account and no paid version." } },
+    { "@type": "Question", "name": "Do I need to install anything?",
+      "acceptedAnswer": { "@type": "Answer", "text": "No. It is a single .exe of about 5 MB that you run from anywhere, even a USB stick. Robocopy itself is already part of Windows." } },
+    { "@type": "Question", "name": "Which Windows versions does it run on?",
+      "acceptedAnswer": { "@type": "Answer", "text": "64-bit Windows 10 and Windows 11, in any language: it reads robocopy's output by its shape, not by its words." } },
+    { "@type": "Question", "name": "Can a mirror delete my files?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Yes, that is what a mirror is for: files in the destination that are not in the source are deleted. Press DRY RUN first and read the log." } },
+    { "@type": "Question", "name": "Is it related to the Windows xcopy command?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Only by name. X-Copy was a famous Amiga disk copier, and the look comes from it. Robo-XCopy drives robocopy, the more capable successor of xcopy." } },
+    { "@type": "Question", "name": "Can I see the command it runs?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Always. The first line of the LOG window is the full robocopy command, ready to paste in a script." } }
+  ]
+}
+</script>
 </head>
 <body>
 <main>
-  <div class="brand"><img src="icon.svg" width="56" height="56" alt=""><h1>ROBO-XCOPY</h1></div>
-  <p class="tag">A tiny, fast Windows GUI for robocopy, in the spirit of Amiga X-Copy.</p>
+  <div class="brand"><img src="icon.svg" width="56" height="56" alt=""><h1>ROBO-XCOPY<span class="h1-sub">Robocopy GUI for Windows</span></h1></div>
+  <p class="tag">A tiny, fast and free robocopy front end, in the spirit of Amiga X-Copy.</p>
 
   <p>
     <a class="btn" href="https://github.com/Skyflash/RoboXCopy/releases/latest">DOWNLOAD</a>
@@ -112,6 +132,30 @@
   <p>Robocopy is the file copy and backup tool built into Windows, and it is the best one there is, but nobody remembers its switches.
      Robo-XCopy is a free, open-source graphical front end (GUI) for it: copy, mirror, move or back up folders from a retro Amiga X-Copy style screen,
      with the exact command shown every time. See the <a href="howto.html">how-to</a> for the details.</p>
+
+  <h2>What robocopy does, and why a GUI helps</h2>
+  <p><code>robocopy</code> ("robust file copy") has shipped with every Windows since Vista. Compared with Explorer or the old
+     <code>xcopy</code> it skips files that are already up to date, retries files that fail, resumes large files after a dropped
+     connection, copies with several threads at once, keeps NTFS permissions if you ask, handles paths longer than 260 characters
+     and can mirror a folder exactly. That is why system administrators use it for backups, server migrations and NAS copies.</p>
+  <p>The price is the command line: dozens of switches, a few traps (<code>/MIR</code> deletes files, a trailing backslash
+     inside quotes breaks the path, the default is to retry a failed file a million times) and exit codes where 1 means success.
+     A robocopy GUI keeps the power and removes the guesswork.</p>
+
+  <h2>Who it is for</h2>
+  <ul>
+    <li><b>Anyone backing up a folder</b> to an external drive or a NAS, who wants it done fast and only for the files that changed.</li>
+    <li><b>System administrators</b> who know robocopy but want to check a command before running it, or hand a safe tool to a colleague.</li>
+    <li><b>People coming from xcopy</b> scripts, looking for the modern replacement without learning a new syntax
+        (see <a href="robocopy-vs-xcopy.html">robocopy vs xcopy</a>).</li>
+    <li><b>Amiga fans</b> who miss the X-Copy screen. The track grids light up as files are copied.</li>
+  </ul>
+
+  <h2>GUI or command line?</h2>
+  <p>Both. Robo-XCopy does not replace robocopy, it runs the <code>robocopy.exe</code> that is already in Windows and shows the
+     exact command line in the LOG window. Pick the options with the mouse, press DRY RUN to see what would happen, then START.
+     When the command does what you want, copy it into a script or a scheduled task. The COPY BUILDER explains every switch
+     next to its box, and the status bar turns the exit code into plain words.</p>
 
   <h2>Features</h2>
   <ul>
@@ -146,6 +190,32 @@
      see <a href="signing.html">security and verification</a>, which also explains what the program does with your data.</p>
   <p><strong>Heads up:</strong> Mirror mode deletes files from the destination that are not in the source.
      Do a dry run first.</p>
+
+  <h2 id="guides">Robocopy guides</h2>
+  <p>Short, practical pages about the robocopy tasks people search for most. They work with or without Robo-XCopy.</p>
+  <ul>
+    <li><a href="robocopy-exclude.html">Exclude folders and files</a> with <code>/XD</code> and <code>/XF</code>.</li>
+    <li><a href="robocopy-mirror.html">Mirror a folder</a> with <code>/MIR</code>, without losing files.</li>
+    <li><a href="robocopy-exit-codes.html">Exit codes</a>: what 0 to 16 mean, and how to handle them in scripts.</li>
+    <li><a href="robocopy-vs-xcopy.html">Robocopy vs xcopy</a>: the differences, and how to translate an xcopy command.</li>
+    <li>The <a href="howto.html">Robo-XCopy how-to</a>: every field and window of the app.</li>
+  </ul>
+
+  <h2 id="faq">FAQ</h2>
+  <h3>Is Robo-XCopy free?</h3>
+  <p>Yes. It is open source under the MIT licence, with no ads, no account and no paid version.</p>
+  <h3>Do I need to install anything?</h3>
+  <p>No. It is a single <code>.exe</code> of about 5 MB that you run from anywhere, even a USB stick. Robocopy itself is already part of Windows.</p>
+  <h3>Which Windows versions does it run on?</h3>
+  <p>64-bit Windows 10 and Windows 11, in any language: it reads robocopy's output by its shape, not by its words.</p>
+  <h3>Can a mirror delete my files?</h3>
+  <p>Yes, that is what a mirror is for: files in the destination that are not in the source are deleted. Press DRY RUN first and
+     read the log. The <a href="robocopy-mirror.html">mirror guide</a> lists the usual mistakes.</p>
+  <h3>Is it related to the Windows xcopy command?</h3>
+  <p>Only by name. X-Copy was a famous Amiga disk copier, and the look comes from it. Robo-XCopy drives robocopy, the more capable
+     successor of <code>xcopy</code>. See <a href="robocopy-vs-xcopy.html">robocopy vs xcopy</a>.</p>
+  <h3>Can I see the command it runs?</h3>
+  <p>Always. The first line of the LOG window is the full robocopy command, ready to paste in a script.</p>
 
   <h2>Support</h2>
   <p>Robo-XCopy is free and open source. If it saved you some time, a coffee is always welcome.</p>

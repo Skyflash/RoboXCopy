@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robocopy vs xcopy: differences and how to switch</title>
+<meta name="description" content="Robocopy vs xcopy on Windows: what each one does better, a table to translate xcopy switches to robocopy, and the different exit codes in scripts.">
+<link rel="canonical" href="https://roboxcopy.com/robocopy-vs-xcopy.html">
+<meta name="theme-color" content="#0055aa">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Robo-XCopy">
+<meta property="og:title" content="Robocopy vs xcopy: differences and how to switch">
+<meta property="og:description" content="Robocopy vs xcopy on Windows: what each one does better, a table to translate xcopy switches to robocopy, and the different exit codes in scripts.">
+<meta property="og:url" content="https://roboxcopy.com/robocopy-vs-xcopy.html">
+<meta property="og:image" content="https://roboxcopy.com/img/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Robocopy vs xcopy: differences and how to switch",
+  "description": "Robocopy vs xcopy on Windows: what each one does better, a table to translate xcopy switches to robocopy, and the different exit codes in scripts.",
+  "url": "https://roboxcopy.com/robocopy-vs-xcopy.html",
+  "datePublished": "2026-11-29",
+  "author": { "@type": "Person", "name": "Cristian Castellari", "url": "https://cristiancastellari.it" },
+  "image": "https://roboxcopy.com/img/builder.png"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Robo-XCopy", "item": "https://roboxcopy.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Robocopy vs xcopy", "item": "https://roboxcopy.com/robocopy-vs-xcopy.html" }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+  <p class="nav"><a href="./">&larr; Robo-XCopy</a></p>
+  <div class="brand"><img src="icon.svg" width="56" height="56" alt=""><h1>ROBOCOPY VS XCOPY<span class="h1-sub">Two copy commands built into Windows, and when to use each</span></h1></div>
+  <p class="tag">xcopy still works, but for anything bigger than a quick copy robocopy is the better tool.</p>
+
+  <h2>The short answer</h2>
+  <p>Use <b>xcopy</b> for a quick, one-off copy of a few files. Use <b>robocopy</b> for backups, large folders, network copies, scripts
+     and anything you will run more than once: it skips what is already copied, survives errors and dropped connections, and tells you
+     exactly what happened. Both are part of every current Windows.</p>
+
+  <h2>Side by side</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th></th><th>xcopy</th><th>robocopy</th></tr>
+    <tr><td>Skips files already up to date</td><td>Only with <code>/D</code></td><td>Always (same size and timestamp)</td></tr>
+    <tr><td>Retries a failed file</td><td>No</td><td>Yes, <code>/R</code> and <code>/W</code></td></tr>
+    <tr><td>Resumes a large file</td><td><code>/Z</code></td><td><code>/Z</code></td></tr>
+    <tr><td>Several files at once</td><td>No</td><td><code>/MT</code>, up to 128 threads</td></tr>
+    <tr><td>Mirror (delete extras)</td><td>No</td><td><code>/MIR</code></td></tr>
+    <tr><td>Move</td><td>No</td><td><code>/MOVE</code></td></tr>
+    <tr><td>NTFS permissions and owner</td><td><code>/O /X</code></td><td><code>/COPY:DATSO</code>, <code>/COPYALL</code></td></tr>
+    <tr><td>Paths longer than 260 characters</td><td>Fails ("Insufficient memory")</td><td>Yes</td></tr>
+    <tr><td>Log file</td><td>Redirect the output</td><td><code>/LOG</code>, <code>/TEE</code></td></tr>
+    <tr><td>Asks questions</td><td>Yes (file or folder? overwrite?) unless <code>/I /Y</code></td><td>Never</td></tr>
+    <tr><td>Copy a single file</td><td><code>xcopy a.txt E:\</code></td><td><code>robocopy C:\dir E:\ a.txt</code> (folder, folder, file name)</td></tr>
+  </table>
+  </div>
+
+  <h2>Translate an xcopy command</h2>
+  <p>A common backup line and its robocopy version:</p>
+<pre><code>xcopy C:\Data E:\Backup\Data /E /I /H /K /Y /D
+robocopy C:\Data E:\Backup\Data /E /XO</code></pre>
+  <p>Robocopy needs fewer switches because its defaults are what most xcopy lines spell out: it never prompts, always treats the destination
+     as a folder, copies hidden and system files, and keeps attributes and timestamps.</p>
+  <div class="table-wrap">
+  <table>
+    <tr><th>xcopy</th><th>What it does</th><th>robocopy</th></tr>
+    <tr><td><code>/S</code></td><td>Subfolders, not empty ones</td><td><code>/S</code></td></tr>
+    <tr><td><code>/E</code></td><td>Subfolders, empty ones too</td><td><code>/E</code></td></tr>
+    <tr><td><code>/I</code></td><td>Destination is a folder</td><td>Not needed</td></tr>
+    <tr><td><code>/Y</code></td><td>Overwrite without asking</td><td>Not needed</td></tr>
+    <tr><td><code>/H</code></td><td>Hidden and system files</td><td>Not needed (copied by default)</td></tr>
+    <tr><td><code>/K</code></td><td>Keep attributes</td><td>Not needed (<code>/COPY:DAT</code> is the default)</td></tr>
+    <tr><td><code>/D</code></td><td>Only files newer than the destination</td><td><code>/XO</code> (skip files the destination has with the same or a newer date)</td></tr>
+    <tr><td><code>/EXCLUDE:list.txt</code></td><td>Skip names listed in a file</td><td><code>/XF</code> and <code>/XD</code> (see <a href="robocopy-exclude.html">robocopy exclude</a>)</td></tr>
+    <tr><td><code>/T</code></td><td>Folder structure only</td><td><code>/E /XF *</code></td></tr>
+    <tr><td><code>/L</code></td><td>List, do not copy</td><td><code>/L</code></td></tr>
+    <tr><td><code>/C</code></td><td>Carry on after errors</td><td>Default; add <code>/R:0 /W:0</code> to skip retries</td></tr>
+    <tr><td><code>/M</code>, <code>/A</code></td><td>Archive attribute</td><td><code>/M</code>, <code>/A</code></td></tr>
+    <tr><td><code>/O /X</code></td><td>Owner, permissions, auditing</td><td><code>/COPY:DATSO</code>, or <code>/COPYALL</code> as administrator</td></tr>
+    <tr><td><code>/J</code></td><td>Unbuffered I/O, for huge files</td><td><code>/J</code></td></tr>
+    <tr><td><code>/Q</code></td><td>Quiet</td><td><code>/NFL /NDL /NJH /NJS</code></td></tr>
+  </table>
+  </div>
+
+  <h2>Exit codes are different</h2>
+  <p>This is the part that breaks scripts after a switch. xcopy returns <b>0</b> when the copy worked, 1 when there was nothing to copy,
+     2 after Ctrl+C, 4 for a setup error (bad drive, bad syntax, not enough memory or disk space) and 5 for a disk write error.
+     Robocopy returns <b>1</b> when it copied files and anything <b>below 8</b> when it worked, so a test like
+     <code>if errorlevel 1</code> from an xcopy script reports every good robocopy run as a failure. Change it to
+     <code>if errorlevel 8</code>. The <a href="robocopy-exit-codes.html">robocopy exit codes guide</a> has the full table and ready-made scripts.</p>
+
+  <h2>About the name Robo-XCopy</h2>
+  <p>The "X-Copy" in Robo-XCopy is not the Windows <code>xcopy</code> command: it comes from X-Copy, the famous Amiga disk copier whose screen
+     inspired the look of the app. Robo-XCopy is a free GUI for <b>robocopy</b>. If you were looking for an xcopy GUI, it is the natural upgrade:
+     the same kind of copy, with the robocopy features above and no switches to remember.</p>
+
+  <h2>Do it in Robo-XCopy</h2>
+  <p>Pick the SOURCE and TARGET and press START: the defaults already match a careful xcopy backup (subfolders, attributes, timestamps,
+     only changed files). <b>UPDATE</b> &rarr; <code>NEWER</code> is the <code>/D</code> of xcopy, <b>FILTERS</b> holds the excludes, and the
+     <a href="howto.html#builder">COPY BUILDER</a> covers permissions, owner and the other switches, each with a description.
+     The LOG window shows the robocopy command, so you can paste it where your old xcopy line was.</p>
+  <figure>
+    <img src="img/builder.png" width="1440" height="743" loading="lazy"
+         alt="The Robo-XCopy COPY BUILDER window with the copy flags, each with a short description">
+    <figcaption>The COPY BUILDER: every switch with a description, and the command it produces.</figcaption>
+  </figure>
+  <p><a class="btn" href="https://github.com/Skyflash/RoboXCopy/releases/latest">DOWNLOAD ROBO-XCOPY</a></p>
+
+  <div class="related">
+    <h2>More robocopy guides</h2>
+    <ul>
+      <li><a href="robocopy-exclude.html">Exclude folders and files with /XD and /XF</a></li>
+      <li><a href="robocopy-mirror.html">Mirror a folder with /MIR</a></li>
+      <li><a href="robocopy-exit-codes.html">Robocopy exit codes</a></li>
+      <li><a href="howto.html">Robo-XCopy how-to</a></li>
+    </ul>
+  </div>
+
+  <footer>
+    MIT licensed. &copy; 2026 <a href="https://cristiancastellari.it">Cristian Castellari</a>. <a href="signing.html">Security and verification</a>.<br>
+    Robo-XCopy is not affiliated with Commodore, Amiga or Microsoft.
+  </footer>
+</main>
+</body>
+</html>

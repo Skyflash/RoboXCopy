@@ -36,7 +36,10 @@ README, CHANGELOG and the site are in English.
 - `src/sys.rs`: Win32 helpers via FFI (no extra crates): `is_elevated`, `relaunch_as_admin` (ShellExecuteW "runas"),
   `open_url` (rundll32 url.dll).
 - `src/shot.rs`: dev-only screenshot generator (feature `screenshot`).
-- `docs/index.html` (home, animated demo), `docs/howto.html` (user guide), `docs/site.css` (shared styles),
+- `docs/index.html` (home, animated demo, FAQ with `FAQPage` JSON-LD), `docs/howto.html` (user guide), `docs/site.css` (shared styles),
+  `docs/robocopy-*.html` (SEO guide pages: exclude, mirror, exit codes, vs xcopy; each ends with "Do it in Robo-XCopy"
+  and a `.related` box linking the others; a new one also goes in `docs/sitemap.xml`, the home "Robocopy guides" list and
+  those boxes. Their robocopy facts were checked against real robocopy on 2026-11-29),
   `docs/img/` (generated screenshots). The website pages are in English. `.github/workflows/`: `release.yml` (tag `v*` builds and attaches the exe),
   `pages.yml` (deploys `docs/` when it changes).
 

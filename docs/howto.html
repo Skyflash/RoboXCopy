@@ -143,6 +143,7 @@
     <li>Mirroring a folder onto the root of a drive is rarely what you want. Mirror into a dedicated folder instead.</li>
     <li>If a copy was stopped or the connection dropped, run it again: robocopy skips what is already there.</li>
   </ul>
+  <p>The <a href="robocopy-mirror.html">robocopy mirror guide</a> explains in detail what <code>/MIR</code> copies and deletes.</p>
 
   <h2 id="filters">4. Filters</h2>
   <p>The <b>FILTERS</b> window holds the less common options.</p>
@@ -163,7 +164,8 @@
     <tr><td>Extra args</td><td>Any other robocopy switches, passed as they are.</td><td>(raw)</td></tr>
   </table>
   </div>
-  <p>Separate several names with spaces. A name that contains spaces cannot be used in these fields; use a wildcard instead (<code>My*Docs</code>).</p>
+  <p>Separate several names with spaces. A name that contains spaces cannot be used in these fields; use a wildcard instead (<code>My*Docs</code>).
+     More examples and the usual mistakes: <a href="robocopy-exclude.html">robocopy exclude folders and files</a>.</p>
 
   <h2 id="log">5. Log file</h2>
   <p>Open <b>LOG</b> and use the <i>Log file</i> line at the top.</p>
@@ -223,6 +225,7 @@
     <tr><td>16</td><td>Fatal error, nothing was copied (bad path, no access, wrong syntax).</td></tr>
   </table>
   </div>
+  <p>Using robocopy in a script or a scheduled task? See <a href="robocopy-exit-codes.html">robocopy exit codes</a>.</p>
 
   <h2 id="trouble">8. Troubleshooting</h2>
   <h3>Windows says "Windows protected your PC"</h3>
@@ -241,6 +244,16 @@
   <h3>What command does it run?</h3>
   <p>The first line of the LOG window. A typical copy looks like this:</p>
 <pre><code>robocopy C:\Users\me\Photos E:\Backup\Photos /E /MT:8 /R:3 /W:2 /NJH /BYTES</code></pre>
+
+  <div class="related">
+    <h2>Robocopy guides</h2>
+    <ul>
+      <li><a href="robocopy-exclude.html">Exclude folders and files with /XD and /XF</a></li>
+      <li><a href="robocopy-mirror.html">Mirror a folder with /MIR</a></li>
+      <li><a href="robocopy-exit-codes.html">Robocopy exit codes</a></li>
+      <li><a href="robocopy-vs-xcopy.html">Robocopy vs xcopy</a></li>
+    </ul>
+  </div>
 
   <p class="nav"><a class="btn" href="./">BACK</a>
      <a class="btn" href="https://github.com/Skyflash/RoboXCopy/issues">REPORT A PROBLEM</a>

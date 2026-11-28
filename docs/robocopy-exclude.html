@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robocopy exclude folders and files: /XD and /XF explained</title>
+<meta name="description" content="How to exclude folders and files from a robocopy copy with /XD and /XF: wildcards, full paths, names with spaces, mirrors, and the usual mistakes.">
+<link rel="canonical" href="https://roboxcopy.com/robocopy-exclude.html">
+<meta name="theme-color" content="#0055aa">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Robo-XCopy">
+<meta property="og:title" content="Robocopy exclude folders and files: /XD and /XF explained">
+<meta property="og:description" content="How to exclude folders and files from a robocopy copy with /XD and /XF: wildcards, full paths, names with spaces, mirrors, and the usual mistakes.">
+<meta property="og:url" content="https://roboxcopy.com/robocopy-exclude.html">
+<meta property="og:image" content="https://roboxcopy.com/img/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Robocopy exclude folders and files: /XD and /XF explained",
+  "description": "How to exclude folders and files from a robocopy copy with /XD and /XF: wildcards, full paths, names with spaces, mirrors, and the usual mistakes.",
+  "url": "https://roboxcopy.com/robocopy-exclude.html",
+  "datePublished": "2026-11-29",
+  "author": { "@type": "Person", "name": "Cristian Castellari", "url": "https://cristiancastellari.it" },
+  "image": "https://roboxcopy.com/img/filters.png"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Robo-XCopy", "item": "https://roboxcopy.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Robocopy exclude", "item": "https://roboxcopy.com/robocopy-exclude.html" }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+  <p class="nav"><a href="./">&larr; Robo-XCopy</a></p>
+  <div class="brand"><img src="icon.svg" width="56" height="56" alt=""><h1>ROBOCOPY EXCLUDE<span class="h1-sub">Skip folders and files with /XD and /XF</span></h1></div>
+  <p class="tag">Leave out caches, temp files and whole folders from a copy or a backup.</p>
+
+  <h2>The short answer</h2>
+<pre><code>robocopy C:\Projects E:\Backup\Projects /E /XD node_modules .git /XF *.tmp *.bak</code></pre>
+  <ul>
+    <li><code>/XD</code> (eXclude Directories) skips folders. Everything inside them is skipped too.</li>
+    <li><code>/XF</code> (eXclude Files) skips files.</li>
+    <li>Each switch takes several values separated by spaces, and both accept the <code>*</code> and <code>?</code> wildcards.</li>
+  </ul>
+
+  <h2>Exclude folders with /XD</h2>
+  <p>A bare name matches a folder with that name <b>at any depth</b> of the tree. This skips every <code>node_modules</code>,
+     <code>bin</code> and <code>obj</code> folder, wherever they are:</p>
+<pre><code>robocopy C:\Code D:\Backup\Code /E /XD node_modules bin obj</code></pre>
+  <p>To skip one specific folder and not the others with the same name, give its full path:</p>
+<pre><code>robocopy C:\Data D:\Backup\Data /E /XD C:\Data\Cache</code></pre>
+  <p>Wildcards work on folder names as well: <code>/XD temp*</code> skips <code>temp</code>, <code>temp-old</code> and <code>temporary</code>.</p>
+
+  <h2>Exclude files with /XF</h2>
+  <p>The same rules apply to files: a name or pattern matches at any depth, a full path matches one file.</p>
+<pre><code>robocopy C:\Users\me\Documents E:\Backup\Documents /E /XF *.tmp ~$* Thumbs.db desktop.ini</code></pre>
+  <p><code>~$*</code> catches the lock files that Word and Excel leave next to open documents.</p>
+  <p>To skip files by attribute instead of by name, use <code>/XA</code>: <code>/XA:H</code> skips hidden files, <code>/XA:S</code> system files.</p>
+
+  <h2>Names with spaces</h2>
+  <p>Put the name in double quotes. Never end a quoted path with a backslash: <code>"C:\My Folder\"</code> is read as an escaped quote and
+     the rest of the command goes wrong.</p>
+<pre><code>robocopy "C:\My Files" "E:\Backup\My Files" /E /XD "Old Projects" "C:\My Files\Temp Stuff"</code></pre>
+
+  <h2>Folders you usually want to exclude</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Copying</th><th>Exclude</th></tr>
+    <tr><td>A whole drive</td><td><code>/XD "$RECYCLE.BIN" "System Volume Information"</code></td></tr>
+    <tr><td>Source code</td><td><code>/XD node_modules .git bin obj .vs target</code></td></tr>
+    <tr><td>A user profile</td><td><code>/XD AppData /XJ</code> (<code>/XJ</code> skips junction points such as "Application Data", which otherwise loop)</td></tr>
+    <tr><td>Office documents</td><td><code>/XF ~$* *.tmp</code></td></tr>
+  </table>
+  </div>
+
+  <h2>Excludes and /MIR</h2>
+  <p>With <code>/MIR</code> or <code>/PURGE</code>, robocopy deletes destination files that are not in the source. Excluded files and folders
+     are left out of that too: if <code>E:\Backup\node_modules</code> already exists, a mirror with <code>/XD node_modules</code> does not delete it.
+     That is usually what you want, but it also means that adding an exclude does not clean up what an earlier copy already put there.</p>
+  <p>See the <a href="robocopy-mirror.html">robocopy mirror guide</a> for the rest of what <code>/MIR</code> does.</p>
+
+  <h2>Common mistakes</h2>
+  <ul>
+    <li><b>Putting a path in /XF</b> to skip a folder: <code>/XF C:\Data\Cache</code> does nothing, folders need <code>/XD</code>.</li>
+    <li><b>Expecting a relative path to work</b>: <code>/XD Data\Cache</code> is treated as a name and matches nothing. Use a bare name or a full path.</li>
+    <li><b>Forgetting the quotes</b> around a name with spaces: <code>/XD Old Projects</code> excludes two folders, <code>Old</code> and <code>Projects</code>.</li>
+    <li><b>Not checking</b>: add <code>/L</code> for a dry run. Robocopy lists what it would copy and does nothing.</li>
+  </ul>
+
+  <h2>Do it in Robo-XCopy</h2>
+  <p>Open <b>FILTERS</b> and type the names in <i>Excl. dirs</i> (<code>/XD</code>) and <i>Excl. files</i> (<code>/XF</code>), separated by spaces.
+     Press <b>DRY RUN</b> to see what would be copied, then <b>START</b>. The first line of the LOG window shows the full command.
+     Names with spaces cannot be typed in these fields: use a wildcard (<code>Old*Projects</code>). Attribute filters
+     (<code>/XA</code>) and <code>/XJ</code> are in the <a href="howto.html#builder">COPY BUILDER</a>.</p>
+  <figure>
+    <img src="img/filters.png" width="1440" height="743" loading="lazy"
+         alt="The Robo-XCopy FILTERS window with the Excl. files and Excl. dirs fields">
+    <figcaption>The FILTERS window: <i>Excl. files</i> and <i>Excl. dirs</i> become <code>/XF</code> and <code>/XD</code>.</figcaption>
+  </figure>
+  <p><a class="btn" href="https://github.com/Skyflash/RoboXCopy/releases/latest">DOWNLOAD ROBO-XCOPY</a></p>
+
+  <div class="related">
+    <h2>More robocopy guides</h2>
+    <ul>
+      <li><a href="robocopy-mirror.html">Mirror a folder with /MIR</a></li>
+      <li><a href="robocopy-exit-codes.html">Robocopy exit codes</a></li>
+      <li><a href="robocopy-vs-xcopy.html">Robocopy vs xcopy</a></li>
+      <li><a href="howto.html">Robo-XCopy how-to</a></li>
+    </ul>
+  </div>
+
+  <footer>
+    MIT licensed. &copy; 2026 <a href="https://cristiancastellari.it">Cristian Castellari</a>. <a href="signing.html">Security and verification</a>.<br>
+    Robo-XCopy is not affiliated with Commodore, Amiga or Microsoft.
+  </footer>
+</main>
+</body>
+</html>

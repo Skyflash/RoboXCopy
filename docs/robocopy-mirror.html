@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robocopy mirror a folder with /MIR, safely</title>
+<meta name="description" content="How robocopy /MIR mirrors a folder: what it copies and deletes, a dry run first, useful options for NAS and backups, and the classic mistakes.">
+<link rel="canonical" href="https://roboxcopy.com/robocopy-mirror.html">
+<meta name="theme-color" content="#0055aa">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Robo-XCopy">
+<meta property="og:title" content="Robocopy mirror a folder with /MIR, safely">
+<meta property="og:description" content="How robocopy /MIR mirrors a folder: what it copies and deletes, a dry run first, useful options for NAS and backups, and the classic mistakes.">
+<meta property="og:url" content="https://roboxcopy.com/robocopy-mirror.html">
+<meta property="og:image" content="https://roboxcopy.com/img/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Robocopy mirror a folder with /MIR, safely",
+  "description": "How robocopy /MIR mirrors a folder: what it copies and deletes, a dry run first, useful options for NAS and backups, and the classic mistakes.",
+  "url": "https://roboxcopy.com/robocopy-mirror.html",
+  "datePublished": "2026-11-29",
+  "author": { "@type": "Person", "name": "Cristian Castellari", "url": "https://cristiancastellari.it" },
+  "image": "https://roboxcopy.com/img/modern.png"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "Robo-XCopy", "item": "https://roboxcopy.com/" },
+    { "@type": "ListItem", "position": 2, "name": "Robocopy mirror", "item": "https://roboxcopy.com/robocopy-mirror.html" }
+  ]
+}
+</script>
+</head>
+<body>
+<main>
+  <p class="nav"><a href="./">&larr; Robo-XCopy</a></p>
+  <div class="brand"><img src="icon.svg" width="56" height="56" alt=""><h1>ROBOCOPY MIRROR<span class="h1-sub">Make one folder an exact copy of another with /MIR</span></h1></div>
+  <p class="tag">The fastest way to keep a backup in sync, and the easiest way to lose files if you get it backwards.</p>
+
+  <div class="note">
+    <b>/MIR deletes files.</b> Anything in the destination that is not in the source is removed, without going to the Recycle Bin.
+    Always run the same command with <code>/L</code> first.
+  </div>
+
+  <h2>The short answer</h2>
+<pre><code>robocopy D:\Photos E:\Backup\Photos /MIR /L
+robocopy D:\Photos E:\Backup\Photos /MIR</code></pre>
+  <p>The first line is a dry run: robocopy lists what it would copy and delete (items it would delete are marked <code>*EXTRA File</code> or <code>*EXTRA Dir</code>; the label is translated on other Windows languages) and touches nothing.
+     Read it, then run the second line. Source first, destination second: swapping them mirrors the old backup over your photos.</p>
+
+  <h2>What /MIR does</h2>
+  <p><code>/MIR</code> is the same as <code>/E /PURGE</code>:</p>
+  <ul>
+    <li><b>/E</b> copies all subfolders, empty ones included.</li>
+    <li>Files that are new or <b>different</b> (size or timestamp) are copied. A destination file that is <i>newer</i> than the source is
+        overwritten too, unless you add <code>/XO</code>.</li>
+    <li>Files that are the same are skipped, so the second run takes seconds.</li>
+    <li><b>/PURGE</b> deletes destination files and folders that no longer exist in the source.</li>
+  </ul>
+  <p>The source is never modified. The result is a destination that matches the source one to one.</p>
+
+  <h2>/MIR, /E or /MOVE?</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Command</th><th>Copies</th><th>Deletes</th><th>Good for</th></tr>
+    <tr><td><code>/E</code></td><td>New and changed files</td><td>Nothing</td><td>Backups that keep files you deleted at the source</td></tr>
+    <tr><td><code>/MIR</code></td><td>New and changed files</td><td>Extra files in the destination</td><td>An exact replica, migrating a server</td></tr>
+    <tr><td><code>/MOVE</code></td><td>Everything selected</td><td>Files and folders from the <b>source</b>, after copying</td><td>Moving data to another drive</td></tr>
+  </table>
+  </div>
+
+  <h2>Options that go well with /MIR</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Switch</th><th>Why</th></tr>
+    <tr><td><code>/R:2 /W:5</code></td><td>The defaults are a million retries 30 seconds apart: one locked file can stall the job for days.</td></tr>
+    <tr><td><code>/MT:16</code></td><td>Copies 16 files at once (8 if you write just <code>/MT</code>). Much faster with many small files.</td></tr>
+    <tr><td><code>/FFT</code></td><td>For NAS and FAT/exFAT drives, whose timestamps are only precise to 2 seconds. Without it every file looks changed and is copied every time.</td></tr>
+    <tr><td><code>/DCOPY:T</code></td><td>Keeps folder dates as well as file dates.</td></tr>
+    <tr><td><code>/XD</code>, <code>/XF</code></td><td>Leave folders or files out. Excluded items are also left alone in the destination. See <a href="robocopy-exclude.html">robocopy exclude</a>.</td></tr>
+    <tr><td><code>/XO</code></td><td>Do not overwrite destination files that are newer than the source.</td></tr>
+    <tr><td><code>/LOG:file /TEE</code></td><td>Save a log and still see the output.</td></tr>
+  </table>
+  </div>
+  <p>A typical nightly mirror to a NAS:</p>
+<pre><code>robocopy D:\Work \\nas\backup\Work /MIR /FFT /MT:16 /R:2 /W:5 /LOG:D:\Logs\mirror.log /TEE</code></pre>
+  <p>If you schedule it, remember that robocopy returns 1, 2 or 3 when it worked: the Task Scheduler and most CI tools read anything
+     but 0 as a failure. The <a href="robocopy-exit-codes.html">exit codes guide</a> shows how to handle it. A mirror that copied
+     some files and deleted some extras ends with <b>3</b>.</p>
+
+  <h2>Classic mistakes</h2>
+  <ul>
+    <li><b>Source and destination swapped.</b> The command reads <i>from</i> the first path and makes the second one identical to it.</li>
+    <li><b>Mirroring onto the root of a drive</b> (<code>robocopy D:\Photos E:\ /MIR</code>): everything else on <code>E:</code> is deleted.
+        Always mirror into a dedicated folder.</li>
+    <li><b>An empty source.</b> If the source folder exists but is empty (a NAS share that did not mount, a USB stick not yet ready),
+        the mirror empties the destination. A missing source path is safe: robocopy stops with exit code 16.</li>
+    <li><b>Mirroring a whole drive</b> (<code>robocopy D:\ E:\Backup /MIR</code>): the destination folder can come out hidden and marked as system,
+        like a drive root. Run <code>attrib -h -s E:\Backup</code> afterwards, and exclude <code>"$RECYCLE.BIN"</code> with <code>/XD</code>.</li>
+    <li><b>A trailing backslash inside quotes</b>: <code>"D:\My Photos\"</code> breaks the command. Write <code>"D:\My Photos"</code>.</li>
+    <li><b>Expecting a history.</b> A mirror is not a versioned backup: a file you delete or damage at the source is deleted or damaged in the
+        mirror at the next run. Keep a second copy made with <code>/E</code> if that matters.</li>
+  </ul>
+
+  <h2>Do it in Robo-XCopy</h2>
+  <p>Pick the SOURCE and TARGET, set <b>MODE</b> to <code>MIRROR</code> (SUBDIRS is locked to ALL, because <code>/MIR</code> already includes <code>/E</code>),
+     press <b>DRY RUN</b> and read the LOG: every <code>*EXTRA</code> line is a file or folder that would be deleted. Then press <b>START</b>.
+     <b>THREADS</b>, <b>RETRY</b> and <b>WAIT</b> set <code>/MT</code>, <code>/R</code> and <code>/W</code>; <b>UPDATE</b> &rarr; <code>NEWER</code>
+     adds <code>/XO</code>; <code>/FFT</code> and <code>/DCOPY:T</code> are in the <a href="howto.html#builder">COPY BUILDER</a>.
+     The status bar translates the exit code when the copy ends.</p>
+  <figure>
+    <img src="img/modern.png" width="1440" height="743" loading="lazy"
+         alt="The Robo-XCopy main screen with source, target, mode and the track grids during a copy">
+    <figcaption>The main screen: MODE switches between COPY, MIRROR and MOVE.</figcaption>
+  </figure>
+  <p><a class="btn" href="https://github.com/Skyflash/RoboXCopy/releases/latest">DOWNLOAD ROBO-XCOPY</a></p>
+
+  <div class="related">
+    <h2>More robocopy guides</h2>
+    <ul>
+      <li><a href="robocopy-exclude.html">Exclude folders and files with /XD and /XF</a></li>
+      <li><a href="robocopy-exit-codes.html">Robocopy exit codes</a></li>
+      <li><a href="robocopy-vs-xcopy.html">Robocopy vs xcopy</a></li>
+      <li><a href="howto.html">Robo-XCopy how-to</a></li>
+    </ul>
+  </div>
+
+  <footer>
+    MIT licensed. &copy; 2026 <a href="https://cristiancastellari.it">Cristian Castellari</a>. <a href="signing.html">Security and verification</a>.<br>
+    Robo-XCopy is not affiliated with Commodore, Amiga or Microsoft.
+  </footer>
+</main>
+</body>
+</html>

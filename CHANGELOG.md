@@ -16,6 +16,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
   reporting are now enabled on the repository.
 
 ### Changed
+- Site SEO for "robocopy GUI": the home page title, description, og tags and H1 now start from "Robocopy GUI for Windows"
+  (the Amiga X-Copy theme stays), with new sections (what robocopy does and why a GUI helps, who it is for, GUI or command
+  line), a FAQ with `FAQPage` structured data and a list of guides. Four new guide pages, linked from the home page, the
+  how-to and each other and added to the sitemap: `robocopy-exclude.html` (/XD and /XF), `robocopy-mirror.html` (/MIR),
+  `robocopy-exit-codes.html` (0 to 16, batch, PowerShell, Task Scheduler) and `robocopy-vs-xcopy.html` (differences and a
+  switch translation table).
 - Releases are now mirrored on SourceForge (https://sourceforge.net/projects/roboxcopy/), imported automatically from
   GitHub releases; linked from the README and the Install section of the home page. GitHub stays the primary download.
 - Site: added `docs/robots.txt` (allow all, with the sitemap URL) so crawlers no longer get a 404.
