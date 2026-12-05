@@ -21,7 +21,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
   line), a FAQ with `FAQPage` structured data and a list of guides. Four new guide pages, linked from the home page, the
   how-to and each other and added to the sitemap: `robocopy-exclude.html` (/XD and /XF), `robocopy-mirror.html` (/MIR),
   `robocopy-exit-codes.html` (0 to 16, batch, PowerShell, Task Scheduler) and `robocopy-vs-xcopy.html` (differences and a
-  switch translation table).
+  switch translation table). Each guide's "Do it in Robo-XCopy" section opens with a link to the home page whose text is
+  "free robocopy GUI for Windows".
 - Releases are now mirrored on SourceForge (https://sourceforge.net/projects/roboxcopy/), imported automatically from
   GitHub releases; linked from the README and the Install section of the home page. GitHub stays the primary download.
 - Site: added `docs/robots.txt` (allow all, with the sitemap URL) so crawlers no longer get a 404.

@@ -115,6 +115,7 @@ robocopy D:\Photos E:\Backup\Photos /MIR</code></pre>
   </ul>
 
   <h2>Do it in Robo-XCopy</h2>
+  <p>Robo-XCopy is a <a href="./">free robocopy GUI for Windows</a>: the same options, set from one screen.</p>
   <p>Pick the SOURCE and TARGET, set <b>MODE</b> to <code>MIRROR</code> (SUBDIRS is locked to ALL, because <code>/MIR</code> already includes <code>/E</code>),
      press <b>DRY RUN</b> and read the LOG: every <code>*EXTRA</code> line is a file or folder that would be deleted. Then press <b>START</b>.
      <b>THREADS</b>, <b>RETRY</b> and <b>WAIT</b> set <code>/MT</code>, <code>/R</code> and <code>/W</code>; <b>UPDATE</b> &rarr; <code>NEWER</code>
