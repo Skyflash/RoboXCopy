@@ -42,6 +42,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 - True overall progress: a `/L` pre-scan for total files/bytes, overall bar and ETA.
 - Profiles: save and load source, target and options (including the log file choice).
 - Notification when a copy finishes.
+- The "ding" (idea from r/Amiga, 2026-12-15: "If it doesn't do the ding, it's not xcopy"): a short chime when a copy
+  ends, a lower tone on failure (exit code 8 or more). Synthesised by the app as an in-memory WAV played with `PlaySound`
+  (no extra crates, not the original X-Copy sample), on by default, with an on/off switch saved in `%APPDATA%\RoboXCopy\`.
 - Drive sound effect during copy (the original X-Copy was audible).
 - Bitmap Topaz-style font and a metal-plate logo for the Classic theme.
 - Drag & drop folders onto the window; Italian and English UI.
