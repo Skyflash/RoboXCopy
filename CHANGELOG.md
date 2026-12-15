@@ -34,7 +34,9 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
   how-to, README and release notes were reworded.
 
 ### Planned
-- Installer (Inno Setup, per-user, with the portable exe kept) and a winget package.
+- Installer (Inno Setup, per-user, with the portable exe kept). (The winget package is done: `Skyflash.RoboXCopy`.)
+- KILLSYS gadget (idea from r/Amiga, 2026-12-15): like X-Copy's KILLSYS, but on Windows it keeps the PC awake (no sleep,
+  no screen saver) until the copy finishes, via `SetThreadExecutionState`.
 - Code signing: the SignPath Foundation application was declined on 2026-10-27 (not enough public visibility yet); reapply
   once the project is better known, or look at Trusted Signing. Until then SHA-256 and build attestation.
 - True overall progress: a `/L` pre-scan for total files/bytes, overall bar and ETA.
