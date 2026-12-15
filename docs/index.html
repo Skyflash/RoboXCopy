@@ -84,7 +84,7 @@
     { "@type": "Question", "name": "Is Robo-XCopy free?",
       "acceptedAnswer": { "@type": "Answer", "text": "Yes. It is open source under the MIT licence, with no ads, no account and no paid version." } },
     { "@type": "Question", "name": "Do I need to install anything?",
-      "acceptedAnswer": { "@type": "Answer", "text": "No. It is a single .exe of about 5 MB that you run from anywhere, even a USB stick. Robocopy itself is already part of Windows." } },
+      "acceptedAnswer": { "@type": "Answer", "text": "No. It is a single .exe of about 5 MB that you run from anywhere, even a USB stick. Robocopy itself is already part of Windows. If you prefer a package manager, winget install Skyflash.RoboXCopy does it for you." } },
     { "@type": "Question", "name": "Which Windows versions does it run on?",
       "acceptedAnswer": { "@type": "Answer", "text": "64-bit Windows 10 and Windows 11, in any language: it reads robocopy's output by its shape, not by its words." } },
     { "@type": "Question", "name": "Can a mirror delete my files?",
@@ -185,6 +185,9 @@
   <p>Download <code>RoboXCopy.exe</code> from the <a href="https://github.com/Skyflash/RoboXCopy/releases/latest">latest release</a>
      and run it. Windows only. The same file is mirrored on <a href="https://sourceforge.net/projects/roboxcopy/">SourceForge</a>.
      New here? Read the <a href="howto.html">how-to</a>.</p>
+  <p>Or install it with <a href="https://learn.microsoft.com/windows/package-manager/winget/">winget</a>, the package manager
+     built into Windows 10 and 11:</p>
+  <pre><code>winget install Skyflash.RoboXCopy</code></pre>
   <p>The downloads are not code-signed, so Windows may warn on first launch.
      Each release has its SHA-256 and a build attestation to check where the file comes from:
      see <a href="signing.html">security and verification</a>, which also explains what the program does with your data.</p>
@@ -205,7 +208,8 @@
   <h3>Is Robo-XCopy free?</h3>
   <p>Yes. It is open source under the MIT licence, with no ads, no account and no paid version.</p>
   <h3>Do I need to install anything?</h3>
-  <p>No. It is a single <code>.exe</code> of about 5 MB that you run from anywhere, even a USB stick. Robocopy itself is already part of Windows.</p>
+  <p>No. It is a single <code>.exe</code> of about 5 MB that you run from anywhere, even a USB stick. Robocopy itself is already part of Windows.
+     If you prefer a package manager, <code>winget install Skyflash.RoboXCopy</code> does it for you.</p>
   <h3>Which Windows versions does it run on?</h3>
   <p>64-bit Windows 10 and Windows 11, in any language: it reads robocopy's output by its shape, not by its words.</p>
   <h3>Can a mirror delete my files?</h3>

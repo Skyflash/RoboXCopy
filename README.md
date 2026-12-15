@@ -8,7 +8,12 @@ A small, fast Windows GUI for `robocopy`, styled after the classic Amiga **X-Cop
 
 Website and how-to: https://roboxcopy.com/
 
-Download: [GitHub releases](https://github.com/Skyflash/RoboXCopy/releases/latest) (also mirrored on [SourceForge](https://sourceforge.net/projects/roboxcopy/))
+Download: [GitHub releases](https://github.com/Skyflash/RoboXCopy/releases/latest) (also mirrored on [SourceForge](https://sourceforge.net/projects/roboxcopy/)),
+or install it with [winget](https://learn.microsoft.com/windows/package-manager/winget/):
+
+```
+winget install Skyflash.RoboXCopy
+```
 
 - Single ~5 MB `.exe`, no installer, nothing else to install (the C runtime is built in)
 - Pick source and destination, tick the options, hit **START**
