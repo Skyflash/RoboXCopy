@@ -15,7 +15,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
   private security reporting), `SECURITY.md` and `CONTRIBUTING.md`. GitHub Discussions and private vulnerability
   reporting are now enabled on the repository.
 - Robo-XCopy is in the winget community repository (`winget install Skyflash.RoboXCopy`, package 0.1.1 published on
-  2026-12-15): the README, the home page Install section and its FAQ now mention it.
+  2026-12-15): the README, the home page Install section and its FAQ, and the how-to quick start now mention it.
 
 ### Changed
 - Site SEO for "robocopy GUI": the home page title, description, og tags and H1 now start from "Robocopy GUI for Windows"
