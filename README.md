@@ -3,6 +3,9 @@
 # Robo-XCopy
 
 [![Downloads](https://img.shields.io/github/downloads/Skyflash/RoboXCopy/total?style=flat-square&label=downloads)](https://github.com/Skyflash/RoboXCopy/releases/latest)
+[![AlternativeTo](https://img.shields.io/badge/AlternativeTo-Robo--XCopy-1a7fd4?style=flat-square)](https://alternativeto.net/software/robo-xcopy/)
+[![winget](https://img.shields.io/winget/v/Skyflash.RoboXCopy?style=flat-square&label=winget)](https://github.com/microsoft/winget-pkgs/tree/master/manifests/s/Skyflash/RoboXCopy)
+[![SourceForge downloads](https://img.shields.io/sourceforge/dt/roboxcopy?style=flat-square&label=SourceForge%20downloads)](https://sourceforge.net/projects/roboxcopy/)
 
 A small, fast Windows GUI for `robocopy`, styled after the classic Amiga **X-Copy**.
 

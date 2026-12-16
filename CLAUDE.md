@@ -179,3 +179,12 @@ Issues, Discussions (enabled 2026-11-20) and private vulnerability reporting are
 
 ## Promotion
 Private promo kit, post drafts and the status log (winget PR etc.) live in `promo/promo.md`, git-ignored on purpose (not public).
+
+When Robo-XCopy is accepted in a new directory or list (AlternativeTo, Softpedia, MajorGeeks, Scoop, Chocolatey, "best
+robocopy GUI" articles, ...), do all of this at the same time:
+1. Record the date and the listing URL in `promo/promo.md`.
+2. Link it from the README (a flat-square badge under the downloads badge, like AlternativeTo, or a line next to
+   SourceForge and winget) and, where it makes sense, from the site in `docs/`; note it in `CHANGELOG.md`.
+3. Remind the owner to tell the SEO Monitor (repo `seo-monitor`), which keeps track of it in the Robo-XCopy notes of
+   `sites.yml`. The monitor reads the repo and the live site but not `promo/promo.md`: a listing that is only there looks
+   still to do (it kept proposing AlternativeTo, live since 2026-11-03).
