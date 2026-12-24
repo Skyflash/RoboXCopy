@@ -1,12 +1,14 @@
 //! Runs robocopy on a background thread and turns its output into messages.
 
+use crate::{sound, sys};
 use std::io::Read;
 use std::os::windows::process::CommandExt;
 use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::mpsc::{self, Receiver};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
 use std::thread;
+use std::time::Duration;
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
@@ -21,6 +23,26 @@ pub struct Runner {
     rx: Option<Receiver<Msg>>,
     child: Arc<Mutex<Option<Child>>>,
     stop_flag: Arc<AtomicBool>,
+    /// KILLSYS and DING switches. They act from the worker threads, not from the GUI, so they also work
+    /// while the window is minimised and not being redrawn; they can change during a run.
+    pub keep_awake: Arc<AtomicBool>,
+    pub ding: Arc<AtomicBool>,
+}
+
+/// Holds the "stay awake" request while `running` is connected and the switch is on.
+fn guard_sleep(switch: &AtomicBool, running: &Receiver<()>) {
+    let mut held = false;
+    loop {
+        let want = switch.load(Ordering::SeqCst);
+        if want != held {
+            sys::keep_awake(want);
+            held = want;
+        }
+        if running.recv_timeout(Duration::from_millis(250)) != Err(RecvTimeoutError::Timeout) {
+            break;
+        }
+    }
+    sys::keep_awake(false);
 }
 
 impl Runner {
@@ -44,6 +66,10 @@ impl Runner {
         self.rx = Some(rx);
         let child = Arc::clone(&self.child);
         let stop = Arc::clone(&self.stop_flag);
+        let ding = Arc::clone(&self.ding);
+        let awake = Arc::clone(&self.keep_awake);
+        let (run_guard, running) = mpsc::channel::<()>();
+        thread::spawn(move || guard_sleep(&awake, &running));
         thread::spawn(move || {
             // robocopy ends progress updates with \r, not \n, so split on both.
             let mut pending = Vec::new();
@@ -68,7 +94,16 @@ impl Runner {
             }
             flush(&mut pending);
             let code = child.lock().unwrap().take().and_then(|mut c| c.wait().ok()).and_then(|s| s.code());
-            let _ = tx.send(if stop.load(Ordering::SeqCst) { Msg::Stopped } else { Msg::Done(code.unwrap_or(-1)) });
+            drop(run_guard);
+            if stop.load(Ordering::SeqCst) {
+                let _ = tx.send(Msg::Stopped);
+                return;
+            }
+            let code = code.unwrap_or(-1);
+            let _ = tx.send(Msg::Done(code));
+            if ding.load(Ordering::SeqCst) {
+                sound::play((0..8).contains(&code));
+            }
         });
         Ok(())
     }
@@ -199,6 +234,52 @@ mod tests {
             thread::sleep(std::time::Duration::from_millis(50));
         }
         (code, files)
+    }
+
+    #[link(name = "powrprof")]
+    unsafe extern "system" {
+        fn CallNtPowerInformation(level: i32, input: *const u8, in_len: u32, output: *mut u32, out_len: u32) -> i32;
+    }
+
+    /// Asks Windows whether anything on this PC currently holds the "system required" request.
+    fn system_held_awake() -> bool {
+        const SYSTEM_EXECUTION_STATE: i32 = 16;
+        let mut state = 0u32;
+        assert_eq!(unsafe { CallNtPowerInformation(SYSTEM_EXECUTION_STATE, std::ptr::null(), 0, &mut state, 4) }, 0);
+        state & 1 != 0
+    }
+
+    /// Nothing drains the messages during the run, as when the window is minimised.
+    /// Ignored by default: another program holding the same request would spoil it. Run with
+    /// `cargo test -- --ignored killsys --nocapture`.
+    #[test]
+    #[ignore]
+    fn killsys_holds_only_during_a_run_and_can_be_switched() {
+        let wait = || thread::sleep(Duration::from_millis(800));
+        assert!(!system_held_awake(), "another program is keeping this PC awake: cannot test");
+        let base = std::env::temp_dir().join("roboxcopy_killsys");
+        std::fs::create_dir_all(&base).unwrap();
+        let (src, dst) = (base.join("src"), base.join("dst"));
+        std::fs::create_dir_all(&src).unwrap();
+        // /MON:1 keeps robocopy alive until it is stopped.
+        let args = [src.to_str().unwrap(), dst.to_str().unwrap(), "/MON:1"].map(String::from).to_vec();
+        let mut runner = Runner::default();
+        runner.start(args).unwrap();
+        wait();
+        assert!(!system_held_awake(), "switch off");
+        runner.keep_awake.store(true, Ordering::SeqCst);
+        wait();
+        assert!(system_held_awake(), "switched on during the run");
+        runner.keep_awake.store(false, Ordering::SeqCst);
+        wait();
+        assert!(!system_held_awake(), "switched off during the run");
+        runner.keep_awake.store(true, Ordering::SeqCst);
+        wait();
+        assert!(system_held_awake(), "on again");
+        runner.stop();
+        wait();
+        assert!(!system_held_awake(), "released when robocopy ends, before anyone polls");
+        assert!(runner.poll().iter().any(|m| matches!(m, Msg::Stopped)));
     }
 
     /// A wrong switch makes robocopy exit with 16 (or 8+) and copy nothing, so this proves that every

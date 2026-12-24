@@ -45,6 +45,8 @@ impl App {
         self.status = "Copying...".into();
         self.elapsed = Duration::from_secs(26);
         self.demo = true;
+        // Fixed state, whatever is saved on this PC.
+        self.settings = crate::settings::Settings { killsys: true, ding: true };
         self.opts.log_file = r"D:\Logs\photos-backup.log".into();
         match shot.open.as_deref() {
             Some("help") => self.show_help = true,

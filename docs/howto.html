@@ -95,6 +95,8 @@
     <tr><td>LOG</td><td>The live robocopy output, and where to save a log file.</td></tr>
     <tr><td>THEME</td><td>Switches between <i>Modern Amiga</i> (blue) and <i>Classic X-Copy</i> (black, silver, green). Your choice is remembered.</td></tr>
     <tr><td>HELP</td><td>A short reminder and links to this page.</td></tr>
+    <tr><td>KILLSYS</td><td>Keeps the PC and the screen awake until the copy or dry run ends. Off by default; you can switch it during a copy. (On the Amiga it shut the system down to free memory. This one is kinder.)</td></tr>
+    <tr><td>DING</td><td>Plays a chime when a copy or dry run ends, or a lower tone if it failed. On by default; STOP makes no sound.</td></tr>
     <tr><td>RUN AS ADMIN</td><td>Restarts the program with administrator rights. See below.</td></tr>
   </table>
   </div>
@@ -240,8 +242,9 @@
   <h3>A drive does not show up</h3>
   <p>The icons list the first eight drive letters from C: that exist when the program starts.
      You can always type any path in the field.</p>
-  <h3>Where is my theme choice stored?</h3>
-  <p>In <code>%APPDATA%\RoboXCopy\theme.txt</code>. Delete the file to go back to the default.</p>
+  <h3>Where are my choices stored?</h3>
+  <p>In <code>%APPDATA%\RoboXCopy</code>: <code>theme.txt</code> for the theme, <code>settings.txt</code> for KILLSYS and DING.
+     Delete a file to go back to the defaults.</p>
   <h3>What command does it run?</h3>
   <p>The first line of the LOG window. A typical copy looks like this:</p>
 <pre><code>robocopy C:\Users\me\Photos E:\Backup\Photos /E /MT:8 /R:3 /W:2 /NJH /BYTES</code></pre>

@@ -88,6 +88,26 @@ pub fn button(ui: &mut Ui, c: &Canvas, r: Rect, label: &str, kind: Kind, enabled
     enabled && resp.clicked()
 }
 
+/// On/off gadget with a small lamp; returns true when clicked.
+pub fn toggle(ui: &mut Ui, c: &Canvas, r: Rect, label: &str, on: bool) -> bool {
+    let id = ui.scope_id().with(("toggle", label));
+    let resp = ui.interact(r, id, Sense::click());
+    let t = c.t;
+    let mut fill = t.btn_fill;
+    if resp.hovered() {
+        fill = fill.lerp_to_gamma(Color32::WHITE, 0.2);
+    }
+    let p = ui.painter();
+    p.rect_filled(r, 0.0, fill);
+    p.rect_stroke(r, 0.0, c.stroke(1.5, t.frame_dim), StrokeKind::Inside);
+    let lamp = Pos2::new(r.left() + 9.0 * c.s, r.center().y);
+    p.circle_filled(lamp, 3.0 * c.s, if on { t.bulb_on } else { Color32::BLACK });
+    p.circle_stroke(lamp, 3.0 * c.s, c.stroke(1.0, if on { Color32::BLACK } else { t.bulb_off }));
+    let fg = if on { t.btn_text_alt } else { t.btn_text_alt.gamma_multiply(0.6) };
+    p.text(Pos2::new(r.left() + 16.0 * c.s, r.center().y), Align2::LEFT_CENTER, label, c.font(9.0), fg);
+    resp.clicked()
+}
+
 /// A field value (click to cycle / toggle). Themes may draw it boxed or as bare text.
 pub fn value_box(ui: &mut Ui, c: &Canvas, r: Rect, key: &str, value: &str, enabled: bool) -> bool {
     let id = ui.scope_id().with(("val", key));

@@ -5,7 +5,30 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
 
 ## [Unreleased]
 
+### Planned
+- Installer (Inno Setup, per-user, with the portable exe kept). (The winget package is done: `Skyflash.RoboXCopy`.)
+- Code signing: the SignPath Foundation application was declined on 2026-10-27 (not enough public visibility yet); reapply
+  once the project is better known, or look at Trusted Signing. Until then SHA-256 and build attestation.
+- True overall progress: a `/L` pre-scan for total files/bytes, overall bar and ETA.
+- Profiles: save and load source, target and options (including the log file choice).
+- Notification when a copy finishes.
+- Drive sound effect during copy (the original X-Copy was audible).
+- Bitmap Topaz-style font and a metal-plate logo for the Classic theme.
+- Drag & drop folders onto the window; Italian and English UI.
+- TOOLKIT mode (separate phase): raw disk clone, wipe and verify, with bad-sector handling.
+  Needs admin rights, volume locking, system-disk protection and typed confirmation.
+  See `CLAUDE.md` for the constraints.
+
+## [0.2.0] - 2026-12-24
+
 ### Added
+- **KILLSYS** gadget in the top left corner, as in X-Copy (idea from r/Amiga, #1): keeps the PC and the display awake while a
+  copy or dry run is running (`SetThreadExecutionState`). Off by default, can be switched during a copy.
+- **DING** gadget (idea from r/Amiga, #2): a chime when a copy or dry run ends, a lower tone on failure (exit code 8 or more),
+  silent after STOP. Synthesised by the app (`src/sound.rs`), on by default.
+- Both are remembered in `%APPDATA%\RoboXCopy\settings.txt` (`src/settings.rs`) and work with the window minimised.
+
+### Website and project
 - Code signing preparation (SignPath Foundation, free for open source): policy page `docs/signing.html` (attribution wording,
   roles, privacy statement) linked from the home page, how-to, README and release notes; the release workflow can send the exe
   to SignPath and publish the signed file, and does so by itself once the repository variable `SIGNPATH_ORGANIZATION_ID` and the
@@ -16,8 +39,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
   reporting are now enabled on the repository.
 - Robo-XCopy is in the winget community repository (`winget install Skyflash.RoboXCopy`, package 0.1.1 published on
   2026-12-15): the README, the home page Install section and its FAQ, and the how-to quick start now mention it.
-
-### Changed
 - Site SEO for "robocopy GUI": the home page title, description, og tags and H1 now start from "Robocopy GUI for Windows"
   (the Amiga X-Copy theme stays), with new sections (what robocopy does and why a GUI helps, who it is for, GUI or command
   line), a FAQ with `FAQPage` structured data and a list of guides. Four new guide pages, linked from the home page, the
@@ -34,25 +55,6 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versio
   are not code-signed, how to check the SHA-256 and the build attestation, and keeps the privacy section. The signing roles and
   attribution text were removed (the previous version is in git history for a future reapplication). Links on the home page,
   how-to, README and release notes were reworded.
-
-### Planned
-- Installer (Inno Setup, per-user, with the portable exe kept). (The winget package is done: `Skyflash.RoboXCopy`.)
-- KILLSYS gadget (idea from r/Amiga, 2026-12-15): like X-Copy's KILLSYS, but on Windows it keeps the PC awake (no sleep,
-  no screen saver) until the copy finishes, via `SetThreadExecutionState`.
-- Code signing: the SignPath Foundation application was declined on 2026-10-27 (not enough public visibility yet); reapply
-  once the project is better known, or look at Trusted Signing. Until then SHA-256 and build attestation.
-- True overall progress: a `/L` pre-scan for total files/bytes, overall bar and ETA.
-- Profiles: save and load source, target and options (including the log file choice).
-- Notification when a copy finishes.
-- The "ding" (idea from r/Amiga, 2026-12-15: "If it doesn't do the ding, it's not xcopy"): a short chime when a copy
-  ends, a lower tone on failure (exit code 8 or more). Synthesised by the app as an in-memory WAV played with `PlaySound`
-  (no extra crates, not the original X-Copy sample), on by default, with an on/off switch saved in `%APPDATA%\RoboXCopy\`.
-- Drive sound effect during copy (the original X-Copy was audible).
-- Bitmap Topaz-style font and a metal-plate logo for the Classic theme.
-- Drag & drop folders onto the window; Italian and English UI.
-- TOOLKIT mode (separate phase): raw disk clone, wipe and verify, with bad-sector handling.
-  Needs admin rights, volume locking, system-disk protection and typed confirmation.
-  See `CLAUDE.md` for the constraints.
 
 ## [0.1.1] - 2026-10-26
 

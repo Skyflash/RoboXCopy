@@ -26,6 +26,7 @@ winget install Skyflash.RoboXCopy
 - Optional log file, saved wherever you choose (LOG window: `/LOG` or `/LOG+` with `/TEE`)
 - Starts as a normal user; **RUN AS ADMIN** restarts it elevated, and it offers to do so when
   Backup mode or the auditing flag (`/COPYALL`) is used, or when a copy hits "access denied"
+- **KILLSYS** keeps the PC awake until the copy ends; **DING** plays a sound when it is done (lower tone if it failed)
 - **HELP** gadget in the app and a [how-to page](https://roboxcopy.com/howto.html)
 
 ## Options

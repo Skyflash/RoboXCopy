@@ -4,8 +4,10 @@ mod builder;
 mod icon;
 mod options;
 mod runner;
+mod settings;
 #[cfg(feature = "screenshot")]
 mod shot;
+mod sound;
 mod sys;
 mod theme;
 mod ui;
@@ -13,6 +15,8 @@ mod ui;
 use eframe::egui::{self, Align2, Color32, RichText};
 use options::Options;
 use runner::{Msg, Runner};
+use settings::Settings;
+use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant};
 use theme::THEMES;
 use ui::{Canvas, Kind};
@@ -82,6 +86,7 @@ struct App {
     started: Option<Instant>,
     elapsed: Duration,
     theme: usize,
+    settings: Settings,
     show_filters: bool,
     show_log: bool,
     show_help: bool,
@@ -114,11 +119,15 @@ impl App {
         let arg = |flag: &str| {
             args.iter().position(|a| a == flag).and_then(|i| args.get(i + 1)).cloned().unwrap_or_default()
         };
+        let settings = Settings::load();
+        let runner = Runner::default();
+        runner.keep_awake.store(settings.killsys, Ordering::SeqCst);
+        runner.ding.store(settings.ding, Ordering::SeqCst);
         Self {
             source: arg("--source"),
             dest: arg("--dest"),
             opts: Options::default(),
-            runner: Runner::default(),
+            runner,
             drives,
             log: Vec::new(),
             status: "Select source and target, then press START".into(),
@@ -129,6 +138,7 @@ impl App {
             started: None,
             elapsed: Duration::ZERO,
             theme,
+            settings,
             show_filters: false,
             show_log: false,
             show_help: false,
@@ -294,6 +304,32 @@ impl App {
         self.status = format!("Theme: {}", THEMES[self.theme].name);
     }
 
+    fn toggle_killsys(&mut self) {
+        self.settings.killsys = !self.settings.killsys;
+        self.settings.save();
+        self.runner.keep_awake.store(self.settings.killsys, Ordering::SeqCst);
+        if !self.is_busy() {
+            let on = self.settings.killsys;
+            self.status =
+                if on { "KILLSYS on: the PC stays awake during a copy" } else { "KILLSYS off: the PC may sleep during a copy" }
+                    .into();
+        }
+    }
+
+    fn toggle_ding(&mut self) {
+        self.settings.ding = !self.settings.ding;
+        self.settings.save();
+        self.runner.ding.store(self.settings.ding, Ordering::SeqCst);
+        if self.settings.ding {
+            // Let the user hear what they switched on.
+            std::thread::spawn(|| sound::play(true));
+        }
+        if !self.is_busy() {
+            let on = self.settings.ding;
+            self.status = if on { "DING on: a sound when a copy ends" } else { "DING off" }.into();
+        }
+    }
+
     fn draw(&mut self, ui: &mut egui::Ui, c: &Canvas) {
         let t = c.t;
         let running = self.is_busy();
@@ -307,9 +343,14 @@ impl App {
         ui::text(ui, c, 319.0, 22.0, Align2::CENTER_CENTER, 30.0, t.title_hi, "ROBO-XCOPY");
         ui::text(ui, c, 320.0, 23.0, Align2::CENTER_CENTER, 30.0, t.title, "ROBO-XCOPY");
         ui::text(ui, c, 400.0, 41.0, Align2::LEFT_CENTER, 10.0, t.sub, "professional");
-        ui::text(ui, c, 16.0, 16.0, Align2::LEFT_CENTER, 8.0, t.label, "(c)2026");
-        ui::text(ui, c, 16.0, 28.0, Align2::LEFT_CENTER, 8.0, t.label, "robocopy");
-        ui::text(ui, c, 16.0, 40.0, Align2::LEFT_CENTER, 8.0, t.label, "front end");
+        // KILLSYS sits in the top left corner, as on the original screen.
+        if ui::toggle(ui, c, c.rect(16.0, 10.0, 62.0, 16.0), "KILLSYS", self.settings.killsys) {
+            self.toggle_killsys();
+        }
+        if ui::toggle(ui, c, c.rect(82.0, 10.0, 46.0, 16.0), "DING", self.settings.ding) {
+            self.toggle_ding();
+        }
+        ui::text(ui, c, 16.0, 40.0, Align2::LEFT_CENTER, 8.0, t.label, "(c)2026 robocopy front end");
         ui::text(
             ui,
             c,
@@ -572,6 +613,7 @@ impl App {
             ui.label("   ATTRIBS and UPDATE open the COPY BUILDER, with every flag explained.");
             ui.label("3. Press DRY RUN to preview, then START.");
             ui.label("4. The grids show the progress; LOG has the full output and the log file.");
+            ui.label("KILLSYS keeps the PC awake during a copy. DING plays a sound when it ends.");
             ui.label("Tip: MIRROR deletes files in the target that are not in the source. Always DRY RUN first.");
             ui.separator();
             ui.horizontal(|ui| {

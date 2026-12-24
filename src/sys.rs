@@ -1,4 +1,4 @@
-//! Small Windows-only helpers: elevation check, "restart as administrator", opening a URL.
+//! Small Windows-only helpers: elevation check, "restart as administrator", keeping the PC awake, opening a URL.
 
 use std::os::windows::process::CommandExt;
 use std::process::Command;
@@ -7,6 +7,9 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const TOKEN_QUERY: u32 = 0x0008;
 const TOKEN_ELEVATION: u32 = 20;
 const SW_SHOWNORMAL: i32 = 1;
+const ES_SYSTEM_REQUIRED: u32 = 0x0000_0001;
+const ES_DISPLAY_REQUIRED: u32 = 0x0000_0002;
+const ES_CONTINUOUS: u32 = 0x8000_0000;
 
 #[link(name = "advapi32")]
 unsafe extern "system" {
@@ -18,6 +21,7 @@ unsafe extern "system" {
 unsafe extern "system" {
     fn GetCurrentProcess() -> isize;
     fn CloseHandle(handle: isize) -> i32;
+    fn SetThreadExecutionState(flags: u32) -> u32;
 }
 
 #[link(name = "shell32")]
@@ -52,6 +56,13 @@ pub fn relaunch_as_admin(args: &str) -> Result<(), String> {
     let code = unsafe { ShellExecuteW(0, verb.as_ptr(), file.as_ptr(), params.as_ptr(), std::ptr::null(), SW_SHOWNORMAL) };
     // Values above 32 mean success; otherwise the user declined the UAC prompt or it failed.
     if code > 32 { Ok(()) } else { Err("Administrator restart was cancelled or failed".into()) }
+}
+
+/// Keeps the PC and the display on (`true`), or gives control back to Windows (`false`).
+/// The request belongs to the calling thread and ends with it.
+pub fn keep_awake(on: bool) {
+    let flags = if on { ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED } else { ES_CONTINUOUS };
+    unsafe { SetThreadExecutionState(flags) };
 }
 
 /// Opens a URL in the default browser.

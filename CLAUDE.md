@@ -30,10 +30,13 @@ README, CHANGELOG and the site are in English.
   generated files (`assets/icon.ico`, `docs/favicon.ico`, `docs/icon.svg`, `docs/img/icon-*.png`). `build.rs` (winresource,
   needs the Windows SDK `rc.exe`, present with the VS Build Tools C++ workload) embeds the .ico and the version info;
   `src/icon.rs` draws the window icon from the same txt. The GitHub social preview image can only be set by hand in the
-  repo settings: the owner uploaded the app screenshot (`docs/img/social.png`, 1280x640 = `modern.png` scaled and centred on
+  repo settings: the owner uploaded the app screenshot (`docs/img/social.png`, 1280x640 = `modern.png` scaled to 640 high and centred on
   the app's navy `#0A1E78`; regenerate it after UI changes). The site pages carry `og:`/`twitter:` tags with absolute URLs
   under `https://roboxcopy.com/`.
-- `src/sys.rs`: Win32 helpers via FFI (no extra crates): `is_elevated`, `relaunch_as_admin` (ShellExecuteW "runas"),
+- `src/settings.rs`: KILLSYS / DING switches, saved in `%APPDATA%\RoboXCopy\settings.txt`. `src/sound.rs`: the synthesised
+  ding (`PlaySoundW`, synchronous, off the GUI thread). Both act from the worker threads in `src/runner.rs`, not from the GUI,
+  so they do not depend on the window being redrawn (minimised).
+- `src/sys.rs`: Win32 helpers via FFI (no extra crates): `is_elevated`, `keep_awake`, `relaunch_as_admin` (ShellExecuteW "runas"),
   `open_url` (rundll32 url.dll).
 - `src/shot.rs`: dev-only screenshot generator (feature `screenshot`).
 - `docs/index.html` (home, animated demo, FAQ with `FAQPage` JSON-LD), `docs/howto.html` (user guide), `docs/site.css` (shared styles),
